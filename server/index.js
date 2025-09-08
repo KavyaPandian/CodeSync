@@ -27,20 +27,32 @@ const languageConfig = {
   r: { versionIndex: "3" },
 };
 
-// Enable CORS
-app.use(cors());
+// ✅ Updated CORS configuration
+app.use(cors({
+  origin: [
+    "https://codesynclabs.vercel.app",  // Your Vercel frontend URL
+    "http://localhost:3000"             // Keep for local development
+  ],
+  credentials: true
+}));
 
 // Parse JSON bodies
 app.use(express.json());
 
+// ✅ Updated Socket.io CORS configuration
 const io = new Server(server, {
   cors: {
-    origin: "http://localhost:3000",
+    origin: [
+      "https://codesynclabs.vercel.app",  // Your Vercel frontend URL
+      "http://localhost:3000"             // Keep for local development
+    ],
     methods: ["GET", "POST"],
+    credentials: true
   },
 });
 
 const userSocketMap = {};
+
 const getAllConnectedClients = (roomId) => {
   return Array.from(io.sockets.adapter.rooms.get(roomId) || []).map(
     (socketId) => {
@@ -53,12 +65,10 @@ const getAllConnectedClients = (roomId) => {
 };
 
 io.on("connection", (socket) => {
-  // console.log('Socket connected', socket.id);
   socket.on(ACTIONS.JOIN, ({ roomId, username }) => {
     userSocketMap[socket.id] = username;
     socket.join(roomId);
     const clients = getAllConnectedClients(roomId);
-    // notify that new user join
     clients.forEach(({ socketId }) => {
       io.to(socketId).emit(ACTIONS.JOINED, {
         clients,
@@ -68,26 +78,22 @@ io.on("connection", (socket) => {
     });
   });
 
-  // sync the code
   socket.on(ACTIONS.CODE_CHANGE, ({ roomId, code }) => {
     socket.in(roomId).emit(ACTIONS.CODE_CHANGE, { code });
   });
-  // when new user join the room all the code which are there are also shows on that persons editor
+
   socket.on(ACTIONS.SYNC_CODE, ({ socketId, code }) => {
     io.to(socketId).emit(ACTIONS.CODE_CHANGE, { code });
   });
 
-  // leave room
   socket.on("disconnecting", () => {
     const rooms = [...socket.rooms];
-    // leave all the room
     rooms.forEach((roomId) => {
       socket.in(roomId).emit(ACTIONS.DISCONNECTED, {
         socketId: socket.id,
         username: userSocketMap[socket.id],
       });
     });
-
     delete userSocketMap[socket.id];
     socket.leave();
   });
@@ -95,16 +101,14 @@ io.on("connection", (socket) => {
 
 app.post("/compile", async (req, res) => {
   const { code, language } = req.body;
-
   try {
     const response = await axios.post("https://api.jdoodle.com/v1/execute", {
       script: code,
       language: language,
       versionIndex: languageConfig[language].versionIndex,
       clientId: process.env.jDoodle_clientId,
-      clientSecret: process.env.jDoodle_clientSecret, // <-- fixed typo here
+      clientSecret: process.env.jDoodle_clientSecret,
     });
-
     res.json(response.data);
   } catch (error) {
     console.error(error);
