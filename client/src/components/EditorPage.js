@@ -115,7 +115,9 @@ function EditorPage() {
   const runCode = async () => {
     setIsCompiling(true);
     try {
-      const response = await axios.post("http://localhost:5000/compile", {
+      // ✅ Updated to use environment variable
+      const BACKEND_URL = process.env.REACT_APP_BACKEND_URL || 'http://localhost:5000';
+      const response = await axios.post(`${BACKEND_URL}/compile`, {
         code: codeRef.current,
         language: selectedLanguage,
       });
