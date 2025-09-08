@@ -12,31 +12,12 @@ import {
 import { toast } from "react-hot-toast";
 import axios from "axios";
 
-// List of supported languages
 const LANGUAGES = [
-  "python3",
-  "java",
-  "cpp",
-  "nodejs",
-  "c",
-  "ruby",
-  "go",
-  "scala",
-  "bash",
-  "sql",
-  "pascal",
-  "csharp",
-  "php",
-  "swift",
-  "rust",
-  "r",
+  "python3", "java", "cpp", "nodejs", "c", "ruby", "go", "scala", 
+  "bash", "sql", "pascal", "csharp", "php", "swift", "rust", "r",
 ];
 
 function EditorPage() {
-
-  console.log('🔧 Backend URL:', process.env.REACT_APP_BACKEND_URL);
-
-
   const [clients, setClients] = useState([]);
   const [output, setOutput] = useState("");
   const [isCompileWindowOpen, setIsCompileWindowOpen] = useState(false);
@@ -47,53 +28,62 @@ function EditorPage() {
   const Location = useLocation();
   const navigate = useNavigate();
   const { roomId } = useParams();
-
   const socketRef = useRef(null);
 
   useEffect(() => {
     const init = async () => {
-    const handleErrors = (err) => {
-      console.log("Error", err);
-      toast.error("Socket connection failed, Try again later");
-      navigate("/");
+      const handleErrors = (err) => {
+        console.log("Socket Error", err);
+        toast.error("Socket connection failed, Try again later");
+        navigate("/");
+      };
+
+      socketRef.current = await initSocket();
+      socketRef.current.on("connect_error", (err) => handleErrors(err));
+      socketRef.current.on("connect_failed", (err) => handleErrors(err));
+
+      console.log('🏠 Joining room:', roomId, 'as:', Location.state?.username);
+      socketRef.current.emit(ACTIONS.JOIN, {
+        roomId,
+        username: Location.state?.username,
+      });
+
+      socketRef.current.on(ACTIONS.JOINED, ({ clients, username, socketId }) => {
+        console.log('👥 User joined:', username, 'Total clients:', clients.length);
+        if (username !== Location.state?.username) {
+          toast.success(`${username} joined the room.`);
+        }
+        setClients(clients);
+        socketRef.current.emit(ACTIONS.SYNC_CODE, {
+          code: codeRef.current,
+          socketId,
+        });
+      });
+
+      // ✅ CRITICAL: Set up CODE_CHANGE listener here in EditorPage
+      socketRef.current.on(ACTIONS.CODE_CHANGE, ({ code }) => {
+        console.log('📥 Received CODE_CHANGE in EditorPage');
+        codeRef.current = code;
+        // This will trigger the Editor to update
+      });
+
+      socketRef.current.on(ACTIONS.DISCONNECTED, ({ socketId, username }) => {
+        console.log('👋 User left:', username);
+        toast.success(`${username} left the room`);
+        setClients((prev) => {
+          return prev.filter((client) => client.socketId !== socketId);
+        });
+      });
     };
-
-    socketRef.current = await initSocket();
-    socketRef.current.on("connect_error", (err) => handleErrors(err));
-    socketRef.current.on("connect_failed", (err) => handleErrors(err));
-
-    socketRef.current.emit(ACTIONS.JOIN, {
-      roomId,
-      username: Location.state?.username,
-    });
-    console.log('🏠 Joining room:', roomId, 'as:', Location.state?.username); // Debug
-
-    socketRef.current.on(ACTIONS.JOINED, ({ clients, username, socketId }) => {
-      console.log('👥 User joined:', username, 'Clients:', clients); // Debug
-      if (username !== Location.state?.username) {
-        toast.success(`${username} joined the room.`);
-      }
-      setClients(clients);
-      socketRef.current.emit(ACTIONS.SYNC_CODE, {
-        code: codeRef.current,
-        socketId,
-      });
-    });
-
-    socketRef.current.on(ACTIONS.DISCONNECTED, ({ socketId, username }) => {
-      console.log('👋 User left:', username); // Debug
-      toast.success(`${username} left the room`);
-      setClients((prev) => {
-        return prev.filter((client) => client.socketId !== socketId);
-      });
-    });
-  };
-  init();
+    init();
 
     return () => {
-      socketRef.current && socketRef.current.disconnect();
-      socketRef.current && socketRef.current.off(ACTIONS.JOINED);
-      socketRef.current && socketRef.current.off(ACTIONS.DISCONNECTED);
+      if (socketRef.current) {
+        socketRef.current.disconnect();
+        socketRef.current.off(ACTIONS.JOINED);
+        socketRef.current.off(ACTIONS.DISCONNECTED);
+        socketRef.current.off(ACTIONS.CODE_CHANGE);
+      }
     };
   }, [Location.state?.username, navigate, roomId]);
 
@@ -118,7 +108,6 @@ function EditorPage() {
   const runCode = async () => {
     setIsCompiling(true);
     try {
-      // ✅ Updated to use environment variable
       const BACKEND_URL = process.env.REACT_APP_BACKEND_URL || 'http://localhost:5000';
       const response = await axios.post(`${BACKEND_URL}/compile`, {
         code: codeRef.current,
@@ -155,7 +144,6 @@ function EditorPage() {
             borderRight: '1px solid #16213e'
           }}
         >
-          {/* Logo - Fixed sizing and visibility */}
           <div className="p-4 text-center">
             <img
               src="/images/codesync.png"
@@ -172,7 +160,6 @@ function EditorPage() {
             />
           </div>
 
-          {/* Members Section */}
           <div className="px-4 pb-3">
             <h6 
               className="mb-3"
@@ -193,7 +180,6 @@ function EditorPage() {
             </div>
           </div>
 
-          {/* Room Info */}
           <div className="px-4 pb-3">
             <div 
               className="p-3 rounded"
@@ -239,7 +225,6 @@ function EditorPage() {
             </div>
           </div>
 
-          {/* Leave Button */}
           <div className="mt-auto p-4">
             <button 
               className="btn w-100"
@@ -270,7 +255,6 @@ function EditorPage() {
 
         {/* Main Editor Area */}
         <div className="col-md-9 col-lg-10 d-flex flex-column">
-          {/* Top Bar */}
           <div 
             className="d-flex justify-content-between align-items-center p-3"
             style={{
@@ -327,7 +311,6 @@ function EditorPage() {
             </button>
           </div>
 
-          {/* Editor */}
           <div className="flex-grow-1">
             <Editor
               socketRef={socketRef}
@@ -351,7 +334,6 @@ function EditorPage() {
             flexDirection: 'column'
           }}
         >
-          {/* Console Header */}
           <div 
             className="d-flex justify-content-between align-items-center p-3"
             style={{ borderBottom: '1px solid #16213e' }}
@@ -384,7 +366,6 @@ function EditorPage() {
             </button>
           </div>
 
-          {/* Console Output */}
           <div 
             className="flex-grow-1 p-3"
             style={{ 
@@ -408,7 +389,6 @@ function EditorPage() {
         </div>
       )}
 
-      {/* Custom CSS for select dropdown */}
       <style jsx>{`
         select option {
           background-color: #16213e !important;

@@ -10,7 +10,6 @@ import { ACTIONS } from "../Actions";
 function Editor({ socketRef, roomId, onCodeChange }) {
   const editorRef = useRef(null);
 
-  // Initialize CodeMirror and set up code change event
   useEffect(() => {
     const editor = CodeMirror.fromTextArea(
       document.getElementById("realtimeEditor"),
@@ -22,17 +21,19 @@ function Editor({ socketRef, roomId, onCodeChange }) {
         lineNumbers: true,
       }
     );
-    editorRef.current = editor;
-
-    editor.setSize(null, "100%");
     
+    editorRef.current = editor;
+    editor.setSize(null, "100%");
+
+    // ✅ FIXED: Proper change handler
     editor.on("change", (instance, changes) => {
       const { origin } = changes;
       const code = instance.getValue();
       onCodeChange(code);
       
+      // Only emit if change was from user typing (not from receiving updates)
       if (origin !== "setValue" && socketRef.current) {
-        console.log('📝 Emitting CODE_CHANGE to room:', roomId); // Debug log
+        console.log('📝 Emitting CODE_CHANGE to room:', roomId);
         socketRef.current.emit(ACTIONS.CODE_CHANGE, {
           roomId,
           code,
@@ -40,32 +41,28 @@ function Editor({ socketRef, roomId, onCodeChange }) {
       }
     });
 
-    // Cleanup CodeMirror instance
+    // ✅ CRITICAL FIX: Listen for remote code changes
+    const handleRemoteCodeChange = ({ code }) => {
+      console.log('📥 Received remote code change');
+      const currentCode = editor.getValue();
+      if (currentCode !== code) {
+        editor.setValue(code);
+      }
+    };
+
+    // Set up the listener
+    if (socketRef.current) {
+      socketRef.current.on(ACTIONS.CODE_CHANGE, handleRemoteCodeChange);
+    }
+
+    // Cleanup
     return () => {
+      if (socketRef.current) {
+        socketRef.current.off(ACTIONS.CODE_CHANGE, handleRemoteCodeChange);
+      }
       editor.toTextArea();
     };
-  }, [onCodeChange, roomId, socketRef]);
-
-  // Listen for code changes from the server
-  useEffect(() => {
-    const socket = socketRef.current;
-    const editor = editorRef.current;
-
-    if (socket && editor) {
-      const handler = ({ code }) => {
-        console.log('📥 Received CODE_CHANGE from server'); // Debug log
-        if (code !== null) {
-          editor.setValue(code);
-        }
-      };
-      
-      socket.on(ACTIONS.CODE_CHANGE, handler);
-
-      return () => {
-        socket.off(ACTIONS.CODE_CHANGE, handler);
-      };
-    }
-  }, [socketRef, editorRef]);
+  }, [roomId, socketRef, onCodeChange]);
 
   return (
     <div style={{ height: "600px" }}>
