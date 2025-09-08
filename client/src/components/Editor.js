@@ -25,11 +25,14 @@ function Editor({ socketRef, roomId, onCodeChange }) {
     editorRef.current = editor;
 
     editor.setSize(null, "100%");
+    
     editor.on("change", (instance, changes) => {
       const { origin } = changes;
       const code = instance.getValue();
       onCodeChange(code);
+      
       if (origin !== "setValue" && socketRef.current) {
+        console.log('📝 Emitting CODE_CHANGE to room:', roomId); // Debug log
         socketRef.current.emit(ACTIONS.CODE_CHANGE, {
           roomId,
           code,
@@ -50,10 +53,12 @@ function Editor({ socketRef, roomId, onCodeChange }) {
 
     if (socket && editor) {
       const handler = ({ code }) => {
+        console.log('📥 Received CODE_CHANGE from server'); // Debug log
         if (code !== null) {
           editor.setValue(code);
         }
       };
+      
       socket.on(ACTIONS.CODE_CHANGE, handler);
 
       return () => {
