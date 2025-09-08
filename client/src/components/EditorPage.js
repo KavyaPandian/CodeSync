@@ -33,6 +33,10 @@ const LANGUAGES = [
 ];
 
 function EditorPage() {
+
+  console.log('🔧 Backend URL:', process.env.REACT_APP_BACKEND_URL);
+
+
   const [clients, setClients] = useState([]);
   const [output, setOutput] = useState("");
   const [isCompileWindowOpen, setIsCompileWindowOpen] = useState(false);

@@ -7,7 +7,23 @@ export const initSocket = async () => {
         timeout: 10000,
         transports: ['websocket'],
     };
-    // ✅ Added fallback for local development
+    
     const BACKEND_URL = process.env.REACT_APP_BACKEND_URL || 'http://localhost:5000';
-    return io(BACKEND_URL, options);
+    console.log('🚀 Connecting to:', BACKEND_URL);
+    
+    const socket = io(BACKEND_URL, options);
+    
+    socket.on('connect', () => {
+        console.log('✅ Socket connected:', socket.id);
+    });
+    
+    socket.on('disconnect', () => {
+        console.log('❌ Socket disconnected');
+    });
+    
+    socket.on('connect_error', (error) => {
+        console.log('💥 Connection error:', error);
+    });
+    
+    return socket;
 }
