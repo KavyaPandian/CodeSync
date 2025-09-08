@@ -30,21 +30,20 @@ const languageConfig = {
 // ✅ Updated CORS configuration
 app.use(cors({
   origin: [
-    "https://codesynclabs.vercel.app",  // Your Vercel frontend URL
-    "http://localhost:3000"             // Keep for local development
+    "https://codesynclabs.vercel.app",
+    "http://localhost:3000"
   ],
   credentials: true
 }));
 
-// Parse JSON bodies
 app.use(express.json());
 
 // ✅ Updated Socket.io CORS configuration
 const io = new Server(server, {
   cors: {
     origin: [
-      "https://codesynclabs.vercel.app",  // Your Vercel frontend URL
-      "http://localhost:3000"             // Keep for local development
+      "https://codesynclabs.vercel.app",
+      "http://localhost:3000"
     ],
     methods: ["GET", "POST"],
     credentials: true
@@ -65,10 +64,15 @@ const getAllConnectedClients = (roomId) => {
 };
 
 io.on("connection", (socket) => {
+  console.log('🔌 Socket connected:', socket.id);
+
   socket.on(ACTIONS.JOIN, ({ roomId, username }) => {
+    console.log('🏠 JOIN received:', { roomId, username, socketId: socket.id });
     userSocketMap[socket.id] = username;
     socket.join(roomId);
     const clients = getAllConnectedClients(roomId);
+    console.log('👥 Clients in room after join:', clients.length);
+    
     clients.forEach(({ socketId }) => {
       io.to(socketId).emit(ACTIONS.JOINED, {
         clients,
@@ -78,16 +82,27 @@ io.on("connection", (socket) => {
     });
   });
 
+  // ✅ FIXED: Updated CODE_CHANGE handler
   socket.on(ACTIONS.CODE_CHANGE, ({ roomId, code }) => {
-    socket.in(roomId).emit(ACTIONS.CODE_CHANGE, { code });
+    console.log('📝 CODE_CHANGE received for room:', roomId, 'from socket:', socket.id);
+    
+    // Use socket.to() instead of socket.in() - this broadcasts to all clients in room except sender
+    socket.to(roomId).emit(ACTIONS.CODE_CHANGE, { code });
+    
+    // Debug log
+    const roomSize = io.sockets.adapter.rooms.get(roomId)?.size || 0;
+    console.log('🔄 Broadcasted to', roomSize - 1, 'other clients in room');
   });
 
   socket.on(ACTIONS.SYNC_CODE, ({ socketId, code }) => {
+    console.log('🔄 SYNC_CODE to socket:', socketId);
     io.to(socketId).emit(ACTIONS.CODE_CHANGE, { code });
   });
 
   socket.on("disconnecting", () => {
     const rooms = [...socket.rooms];
+    console.log('👋 Socket disconnecting:', socket.id, 'from rooms:', rooms);
+    
     rooms.forEach((roomId) => {
       socket.in(roomId).emit(ACTIONS.DISCONNECTED, {
         socketId: socket.id,
