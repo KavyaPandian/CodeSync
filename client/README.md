@@ -1,70 +1,157 @@
-# Getting Started with Create React App
+# 🚀 CodeSync — Real-Time Collaborative Code Editor
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A powerful real-time collaborative code editor built by using  
+**React, Node.js, Express, Socket.io, and CodeMirror**.  
+Users can join rooms, collaborate in real-time, switch languages, and execute code using JDoodle API.
 
-## Available Scripts
+🔗 **Live Demo:** https://codesynclabs.vercel.app/
 
-In the project directory, you can run:
 
-### `npm start`
+## ✨ Features
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+### 🧑‍💻 Real-Time Collaboration
+- Live, instant code syncing using Socket.io  
+- Supports multiple users editing the same document  
+- Automatic SYNC for new users  
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+### 🏠 Room System
+- Create or join rooms using unique Room IDs  
+- Copy Room ID button  
+- Active members list inside each room  
 
-### `npm test`
+### 🧮 Multi-Language Support (via JDoodle)
+Supports code execution for:
+- Python3
+- Java
+- C
+- C++
+- JavaScript (NodeJS)
+- Ruby
+- Go
+- Scala
+- Bash
+- SQL
+- Pascal
+- C#
+- PHP
+- Swift
+- Rust
+- R
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+### 🖥 Code Editor
+- Built using **CodeMirror**
+- Syntax highlighting
+- Clean UI
+- Smooth and real-time updates
 
-### `npm run build`
+### 🛠 Additional Features
+- Console output through JDoodle API  
+- Responsive layout  
+- Leave Room functionality  
+- Error-free real-time syncing  
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+---
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## 🛠 Tech Stack
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+### **Frontend**
+- React.js  
+- CodeMirror  
+- Socket.io-client  
+- Axios  
 
-### `npm run eject`
+### **Backend**
+- Node.js  
+- Express.js  
+- Socket.io  
+- JDoodle Code Execution API  
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+### **Deployment**
+- **Frontend:** Vercel  
+- **Backend:** Render / Railway  
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+---
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+## 📦 Installation & Setup (Local Development)
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+### 1️⃣ Clone the repository
+```bash
+git clone https://github.com/KavyaPandian/codesync.git
+cd codesync
 
-## Learn More
+🚀 Backend Setup
+2️⃣ Install server dependencies
+cd server
+npm install
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+3️⃣ Create .env file
+jDoodle_clientId=YOUR_CLIENT_ID
+jDoodle_clientSecret=YOUR_CLIENT_SECRET
+PORT=5000
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+4️⃣ Start backend
+npm start
 
-### Code Splitting
+💻 Frontend Setup
+5️⃣ Install client dependencies
+cd ../client
+npm install
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+6️⃣ Start frontend
+npm start
 
-### Analyzing the Bundle Size
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+Open app at:
+👉 http://localhost:3000/
 
-### Making a Progressive Web App
+🔗 Environment Variables
+Variable	Description
+jDoodle_clientId	JDoodle API Client ID
+jDoodle_clientSecret	JDoodle API Client Secret
+PORT	Backend port (default 5000)
+📂 Project Structure
+codesync/
+│
+├── client/            # React frontend
+│   ├── src/
+│   └── public/
+│
+├── server/            # Node.js backend
+│   ├── index.js
+│   ├── Actions.js
+│   └── package.json
+│
+└── README.md
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+🔥 Upcoming Enhancements
 
-### Advanced Configuration
+Light/Dark mode
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+Multi-file editor (like VSCode tabs)
 
-### Deployment
+Chat inside room
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+Authentication (Login/Signup)
 
-### `npm run build` fails to minify
+Better console formatting
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+Code snippet history
+
+🤝 Connect with Me
+
+👤 Author: Kavya Pandian
+
+🔗 LinkedIn:
+https://www.linkedin.com/in/kavyapandian
+
+💻 GitHub:
+https://github.com/KavyaPandian
+
+⭐ Show Your Support
+
+If you like this project, please ⭐ star the repository and share it!
+Your support motivates me to build more awesome projects ❤️
+
+📜 License
+
+MIT License © 2024 Kavya Pandian

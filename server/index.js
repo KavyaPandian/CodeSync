@@ -63,6 +63,14 @@ const getAllConnectedClients = (roomId) => {
   );
 };
 
+// Helper to ensure we always send a string 'code' field (never null/undefined)
+function safePayloadForCode(payloadOrString) {
+  if (payloadOrString === null || payloadOrString === undefined) return { code: '' };
+  if (typeof payloadOrString === 'string') return { code: payloadOrString };
+  // payload might already be an object
+  return { ...payloadOrString, code: (payloadOrString.code ?? '') };
+}
+
 io.on("connection", (socket) => {
   console.log('🔌 Socket connected:', socket.id);
 
@@ -86,17 +94,20 @@ io.on("connection", (socket) => {
   socket.on(ACTIONS.CODE_CHANGE, ({ roomId, code }) => {
     console.log('📝 CODE_CHANGE received for room:', roomId, 'from socket:', socket.id);
     
-    // Use socket.to() instead of socket.in() - this broadcasts to all clients in room except sender
-    socket.to(roomId).emit(ACTIONS.CODE_CHANGE, { code });
+    // Broadcast to all other clients in room with safe code payload
+    const payload = safePayloadForCode(code);
+    socket.to(roomId).emit(ACTIONS.CODE_CHANGE, payload);
     
     // Debug log
     const roomSize = io.sockets.adapter.rooms.get(roomId)?.size || 0;
-    console.log('🔄 Broadcasted to', roomSize - 1, 'other clients in room');
+    console.log('🔄 Broadcasted CODE_CHANGE to', Math.max(0, roomSize - 1), 'other clients in room');
   });
 
   socket.on(ACTIONS.SYNC_CODE, ({ socketId, code }) => {
     console.log('🔄 SYNC_CODE to socket:', socketId);
-    io.to(socketId).emit(ACTIONS.CODE_CHANGE, { code });
+    const payload = safePayloadForCode(code);
+    console.log('🔄 SYNC_CODE emitting payload:', JSON.stringify(payload));
+    io.to(socketId).emit(ACTIONS.CODE_CHANGE, payload);
   });
 
   socket.on("disconnecting", () => {
