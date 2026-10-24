@@ -1,4 +1,4 @@
-# 🚀 CodeSync — Real-Time Collaborative Code Editor
+# CodeSync — Real-Time Collaborative Code Editor
 
 A powerful real-time collaborative code editor built by using  
 **React, Node.js, Express, Socket.io, and CodeMirror**.  
@@ -7,19 +7,19 @@ Users can join rooms, collaborate in real-time, switch languages, and execute co
 🔗 **Live Demo:** https://codesynclabs.vercel.app/
 
 
-## ✨ Features
+## Features
 
-### 🧑‍💻 Real-Time Collaboration
+### Real-Time Collaboration
 - Live, instant code syncing using Socket.io  
 - Supports multiple users editing the same document  
 - Automatic SYNC for new users  
 
-### 🏠 Room System
+### Room System
 - Create or join rooms using unique Room IDs  
 - Copy Room ID button  
 - Active members list inside each room  
 
-### 🧮 Multi-Language Support (via JDoodle)
+### Multi-Language Support (via JDoodle)
 Supports code execution for:
 - Python3
 - Java
@@ -38,13 +38,13 @@ Supports code execution for:
 - Rust
 - R
 
-### 🖥 Code Editor
+### Code Editor
 - Built using **CodeMirror**
 - Syntax highlighting
 - Clean UI
 - Smooth and real-time updates
 
-### 🛠 Additional Features
+### Additional Features
 - Console output through JDoodle API  
 - Responsive layout  
 - Leave Room functionality  
@@ -52,7 +52,7 @@ Supports code execution for:
 
 ---
 
-## 🛠 Tech Stack
+## Tech Stack
 
 ### **Frontend**
 - React.js  
@@ -79,7 +79,7 @@ Supports code execution for:
 git clone https://github.com/KavyaPandian/codesync.git
 cd codesync
 
-🚀 Backend Setup
+Backend Setup
 2️⃣ Install server dependencies
 cd server
 npm install
@@ -92,7 +92,7 @@ PORT=5000
 4️⃣ Start backend
 npm start
 
-💻 Frontend Setup
+ Frontend Setup
 5️⃣ Install client dependencies
 cd ../client
 npm install
